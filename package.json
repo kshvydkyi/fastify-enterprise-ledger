@@ -1,0 +1,58 @@
+{
+  "name": "fastify-enterprise-ledger",
+  "version": "1.0.0",
+  "description": "fastify ledger",
+  "repository": {
+    "type": "git",
+    "url": "git@github-ksh.com:kshvydkyi/fastify-enterprise-ledger.git"
+  },
+  "license": "ISC",
+  "author": "kshvydkyi",
+  "type": "module",
+  "engines": {
+    "node": "24.11.1"
+  },
+  "volta": {
+    "node": "24.11.1"
+  },
+  "main": "dist/server.js",
+  "scripts": {
+    "prebuild": "node scripts/check-node-version.mjs && node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true });\"",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "prestart": "node scripts/check-node-version.mjs",
+    "start": "node dist/server.js",
+    "predev": "node scripts/check-node-version.mjs",
+    "dev": "tsx watch src/server.ts",
+    "pretest": "node scripts/check-node-version.mjs",
+    "test": "vitest run",
+    "test:watch": "node scripts/check-node-version.mjs && vitest",
+    "check:swagger": "node scripts/check-node-version.mjs && npm run build && node scripts/check-swagger.mjs"
+  },
+  "dependencies": {
+    "@fastify/autoload": "^6.3.1",
+    "@fastify/env": "^6.0.0",
+    "@fastify/swagger": "^9.7.0",
+    "@fastify/swagger-ui": "^5.2.6",
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "fastify": "^5.8.5",
+    "fastify-plugin": "^5.1.0",
+    "fastify-type-provider-zod": "^6.1.0",
+    "dotenv": "^16.6.1",
+    "pg": "^8.16.3",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/pg": "^8.15.5",
+    "prisma": "^7.8.0",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.16",
+    "vitest": "^4.1.8"
+  },
+  "optionalDependencies": {
+    "@rolldown/binding-linux-x64-gnu": "^1.0.3"
+  }
+}

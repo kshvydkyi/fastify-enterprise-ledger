@@ -1,0 +1,27 @@
+# FASTIFY ENTERPRISE LEDGER — CURSOR RULES
+
+## 0. ENVIRONMENT & RUNTIME
+
+- Target Node.js v24.11.1 ONLY. Run `source scripts/use-node-24.sh` before npm commands.
+- ESM ONLY. All local imports MUST include explicit `.js` extensions (e.g., `import { app } from './app.js'`).
+- Strict TypeScript only (`noImplicitAny`, etc.). NO `any` type allowed.
+
+## 1. ARCHITECTURE & PLUGINS
+
+- Keep logic functional and flat. Follow KISS—no custom OOP abstractions, factories, or custom middleware layers.
+- Rely on `@fastify/autoload` and `fastify-plugin`.
+- Global infra stays in `src/plugins/` with numeric prefixes (`01-prisma.ts`, `02-zod.ts`) to enforce loading order.
+- Routes stay in `src/routes/` mapped by folder paths. NO micro-folders (`pipes/`, `guards/`, `decorators/`). Keep schema and handlers flat in the route folder.
+
+## 2. VALIDATION & HTTP
+
+- Use `fastify-type-provider-zod` at route boundaries.
+- NEVER call `zod.parse()` or `zod.safeParse()` manually inside handlers—let Fastify handle it automatically.
+- Keep route handlers pure: unpack request, call service/utility, return status. Zero business logic inside route functions.
+- Core utilities (e.g. `EventBatcher`) MUST be pure JS/TS—no Fastify `request`/`reply` leaks.
+
+## 3. TESTING & SWAGGER
+
+- TDD via Vitest using `fastify.inject()`. Never open real network ports in tests.
+- Clean database state between tests using `fastify.prisma` in `test/helper.ts`.
+- EVERY route schema MUST specify `tags`, `description`, and Zod response schemas for all status codes (202, 400, 500, etc.) for automated Swagger docs.

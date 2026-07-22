@@ -1,0 +1,47 @@
+// Fastify Enterprise Ledger — PostgreSQL schema
+// https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Immutable append-only ledger row. One row per ingested CRM event; duplicates blocked by `idempotencyKey`.
+model Event {
+  id             String   @id @default(uuid())
+  idempotencyKey String   @unique
+  tenantId       String
+  schemaVersion  Int      @default(1)
+  requestId      String
+  crmUserId      String
+  action         String
+  payload        Json
+  /// Wall-clock time of the event in the source CRM (business time).
+  timestamp      DateTime
+  /// Time this service persisted the row (ingestion time).
+  createdAt      DateTime @default(now())
+
+  @@index([crmUserId, timestamp(sort: Desc)], map: "idx_event_crm_user_timestamp_desc")
+  @@index([action, timestamp(sort: Desc)], map: "idx_event_action_timestamp_desc")
+  @@index([timestamp], map: "idx_event_timestamp")
+  @@map("events")
+}
+
+/// HTTP idempotency / in-flight lock store for the idempotency manager plugin.
+model IdempotencyRequest {
+  id             String   @id @default(uuid())
+  tenantId       String
+  key            String
+  status         String
+  responseBody   Json?
+  responseStatus Int?
+  lockedAt       DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  @@unique([tenantId, key])
+  @@index([createdAt], map: "idx_idempotency_request_created_at")
+  @@map("idempotency_requests")
+}

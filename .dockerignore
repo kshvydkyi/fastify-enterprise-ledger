@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.env
+.env.*
+coverage
+*.md
+.cursor
+.vscode
+test
+vitest.config.ts
+tsconfig.test.json
